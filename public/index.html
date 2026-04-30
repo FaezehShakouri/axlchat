@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AXL Chat</title>
+    <style>
+      :root {
+        --bg: #0e0f12;
+        --panel: #16181d;
+        --panel-2: #1d2027;
+        --line: #262a33;
+        --text: #e6e8ec;
+        --muted: #8a93a3;
+        --accent: #7cf0bd;
+        --accent-2: #5aa0ff;
+        --danger: #ff7a7a;
+        --me: #1f3a4d;
+        --them: #2a2030;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        height: 100%;
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+          Roboto, "Helvetica Neue", Arial, sans-serif;
+      }
+      body { display: flex; flex-direction: column; }
+      header {
+        display: flex; align-items: center; gap: 12px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+      }
+      header .brand {
+        font-weight: 600; letter-spacing: 0.4px;
+      }
+      header .brand .dot { color: var(--accent); }
+      .status { font-size: 12px; color: var(--muted); }
+      .status .ok { color: var(--accent); }
+      .status .err { color: var(--danger); }
+      main {
+        flex: 1; min-height: 0;
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 0;
+      }
+      aside {
+        border-right: 1px solid var(--line);
+        background: var(--panel);
+        padding: 16px;
+        overflow-y: auto;
+        display: flex; flex-direction: column; gap: 16px;
+      }
+      .card {
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px;
+      }
+      .card h3 {
+        margin: 0 0 8px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .key {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        word-break: break-all;
+        color: var(--accent);
+      }
+      .row { display: flex; gap: 8px; align-items: center; }
+      button, input, textarea {
+        font: inherit;
+        color: var(--text);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+        outline: none;
+      }
+      button {
+        cursor: pointer;
+        background: var(--accent);
+        color: #04261c;
+        border-color: transparent;
+        font-weight: 600;
+      }
+      button.ghost {
+        background: transparent;
+        color: var(--text);
+        border: 1px solid var(--line);
+        font-weight: 500;
+      }
+      button:disabled { opacity: 0.5; cursor: not-allowed; }
+      input[type=text], textarea {
+        width: 100%;
+      }
+      label {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 6px;
+      }
+      .peers { display: flex; flex-direction: column; gap: 6px; }
+      .peer-item {
+        display: flex; gap: 8px; align-items: center;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        background: var(--panel);
+        cursor: pointer;
+      }
+      .peer-item:hover { border-color: var(--line); }
+      .peer-item.active { border-color: var(--accent-2); background: #14202e; }
+      .peer-item .pk {
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+        color: var(--text);
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .peer-item .badge {
+        font-size: 10px;
+        background: var(--accent);
+        color: #04261c;
+        padding: 1px 6px;
+        border-radius: 999px;
+      }
+      section.chat {
+        display: flex; flex-direction: column; min-width: 0;
+      }
+      .chat-header {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+        display: flex; flex-direction: column; gap: 4px;
+      }
+      .chat-header .to {
+        font-size: 12px; color: var(--muted);
+      }
+      .chat-header .pk {
+        font-family: ui-monospace, monospace;
+        word-break: break-all;
+      }
+      .messages {
+        flex: 1; min-height: 0;
+        overflow-y: auto;
+        padding: 16px;
+        display: flex; flex-direction: column; gap: 8px;
+      }
+      .msg {
+        max-width: 70%;
+        padding: 8px 12px;
+        border-radius: 12px;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+      }
+      .msg .meta {
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .msg.me { align-self: flex-end; background: var(--me); border-bottom-right-radius: 4px; }
+      .msg.them { align-self: flex-start; background: var(--them); border-bottom-left-radius: 4px; }
+      .msg.system {
+        align-self: center;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+        max-width: 100%;
+      }
+      .composer {
+        border-top: 1px solid var(--line);
+        background: var(--panel);
+        padding: 12px 16px;
+        display: flex; gap: 8px; align-items: flex-end;
+      }
+      .composer textarea {
+        flex: 1;
+        resize: none;
+        min-height: 40px;
+        max-height: 160px;
+      }
+      .empty {
+        margin: auto;
+        text-align: center;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span class="dot">●</span> AXL Chat</div>
+      <div class="status" id="status">connecting…</div>
+    </header>
+    <main>
+      <aside>
+        <div class="card">
+          <h3>Your public key</h3>
+          <div class="key" id="myKey">loading…</div>
+          <div style="height:8px"></div>
+          <div class="row">
+            <button class="ghost" id="copyKey">Copy</button>
+            <button class="ghost" id="refreshKey">Refresh</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Add peer</h3>
+          <label for="peerInput">Peer public key (64-char hex)</label>
+          <input id="peerInput" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="abcd1234…" />
+          <div style="height:8px"></div>
+          <div class="row">
+            <button id="addPeer">Open chat</button>
+          </div>
+        </div>
+
+        <div class="card" style="flex:1; display:flex; flex-direction:column;">
+          <h3>Conversations</h3>
+          <div class="peers" id="peerList"></div>
+        </div>
+      </aside>
+
+      <section class="chat">
+        <div class="chat-header">
+          <div class="to">Chatting with</div>
+          <div class="pk" id="activePeer">— select or add a peer —</div>
+        </div>
+        <div class="messages" id="messages">
+          <div class="empty">No conversation selected.</div>
+        </div>
+        <form class="composer" id="composer" onsubmit="return false">
+          <textarea id="msgInput" placeholder="Type a message… (Enter to send, Shift+Enter for newline)" disabled></textarea>
+          <button id="sendBtn" disabled>Send</button>
+        </form>
+      </section>
+    </main>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const statusEl = $('status');
+      const myKeyEl = $('myKey');
+      const peerInput = $('peerInput');
+      const peerListEl = $('peerList');
+      const activePeerEl = $('activePeer');
+      const messagesEl = $('messages');
+      const msgInput = $('msgInput');
+      const sendBtn = $('sendBtn');
+
+      const HEX64 = /^[0-9a-fA-F]{64}$/;
+
+      // peerId -> { messages: [{from:'me'|'them', text, ts}], unread: number }
+      const conversations = new Map();
+      let myKey = '';
+      let activePeer = null;
+
+      function setStatus(text, kind) {
+        statusEl.innerHTML = '';
+        const span = document.createElement('span');
+        span.className = kind || '';
+        span.textContent = text;
+        statusEl.appendChild(span);
+      }
+
+      function shortKey(k) { return k ? k.slice(0, 10) + '…' + k.slice(-6) : ''; }
+
+      async function fetchTopology() {
+        try {
+          const r = await fetch('/api/topology');
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const j = await r.json();
+          myKey = j.our_public_key || '';
+          myKeyEl.textContent = myKey || '(unavailable)';
+          setStatus('node online', 'ok');
+        } catch (e) {
+          myKeyEl.textContent = '(node unreachable)';
+          setStatus('node unreachable: ' + e.message, 'err');
+        }
+      }
+
+      function ensureConversation(peerId) {
+        if (!conversations.has(peerId)) {
+          conversations.set(peerId, { messages: [], unread: 0 });
+          renderPeerList();
+        }
+        return conversations.get(peerId);
+      }
+
+      function renderPeerList() {
+        peerListEl.innerHTML = '';
+        for (const [peerId, conv] of conversations) {
+          const el = document.createElement('div');
+          el.className = 'peer-item' + (peerId === activePeer ? ' active' : '');
+          const pk = document.createElement('div');
+          pk.className = 'pk';
+          pk.title = peerId;
+          pk.textContent = shortKey(peerId);
+          el.appendChild(pk);
+          if (conv.unread > 0) {
+            const b = document.createElement('span');
+            b.className = 'badge';
+            b.textContent = conv.unread;
+            el.appendChild(b);
+          }
+          el.onclick = () => selectPeer(peerId);
+          peerListEl.appendChild(el);
+        }
+      }
+
+      function selectPeer(peerId) {
+        activePeer = peerId;
+        const conv = ensureConversation(peerId);
+        conv.unread = 0;
+        activePeerEl.textContent = peerId;
+        msgInput.disabled = false;
+        sendBtn.disabled = false;
+        msgInput.focus();
+        renderPeerList();
+        renderMessages();
+      }
+
+      function renderMessages() {
+        messagesEl.innerHTML = '';
+        if (!activePeer) {
+          const e = document.createElement('div');
+          e.className = 'empty';
+          e.textContent = 'No conversation selected.';
+          messagesEl.appendChild(e);
+          return;
+        }
+        const conv = conversations.get(activePeer);
+        if (!conv || conv.messages.length === 0) {
+          const e = document.createElement('div');
+          e.className = 'empty';
+          e.textContent = 'Say hi — messages will appear here.';
+          messagesEl.appendChild(e);
+          return;
+        }
+        for (const m of conv.messages) {
+          const el = document.createElement('div');
+          el.className = 'msg ' + (m.from === 'me' ? 'me' : m.from === 'system' ? 'system' : 'them');
+          const t = document.createElement('div');
+          t.textContent = m.text;
+          el.appendChild(t);
+          if (m.from !== 'system') {
+            const meta = document.createElement('div');
+            meta.className = 'meta';
+            meta.textContent = new Date(m.ts).toLocaleTimeString();
+            el.appendChild(meta);
+          }
+          messagesEl.appendChild(el);
+        }
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      async function sendMessage() {
+        if (!activePeer) return;
+        const text = msgInput.value;
+        if (!text.trim()) return;
+        msgInput.value = '';
+        const conv = ensureConversation(activePeer);
+        conv.messages.push({ from: 'me', text, ts: Date.now() });
+        renderMessages();
+        try {
+          const r = await fetch('/api/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ peerId: activePeer, text }),
+          });
+          if (!r.ok) {
+            const j = await r.json().catch(() => ({}));
+            conv.messages.push({
+              from: 'system',
+              text: 'send failed: ' + (j.error || r.status) + (j.detail ? ' — ' + j.detail : ''),
+              ts: Date.now(),
+            });
+            renderMessages();
+          }
+        } catch (e) {
+          conv.messages.push({ from: 'system', text: 'send failed: ' + e.message, ts: Date.now() });
+          renderMessages();
+        }
+      }
+
+      // Compose box wiring
+      msgInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+      sendBtn.addEventListener('click', sendMessage);
+
+      $('addPeer').addEventListener('click', () => {
+        const v = peerInput.value.trim().toLowerCase();
+        if (!HEX64.test(v)) {
+          alert('Peer public key must be 64 hex characters.');
+          return;
+        }
+        if (v === myKey) {
+          alert("That's your own public key — pick a different peer.");
+          return;
+        }
+        ensureConversation(v);
+        peerInput.value = '';
+        selectPeer(v);
+      });
+
+      $('copyKey').addEventListener('click', async () => {
+        if (!myKey) return;
+        try {
+          await navigator.clipboard.writeText(myKey);
+          setStatus('public key copied', 'ok');
+          setTimeout(() => setStatus('node online', 'ok'), 1500);
+        } catch (_) {
+          alert(myKey);
+        }
+      });
+      $('refreshKey').addEventListener('click', fetchTopology);
+
+      // Live stream of inbound messages
+      function connectStream() {
+        const es = new EventSource('/api/stream');
+        es.addEventListener('hello', () => setStatus('node online', 'ok'));
+        es.addEventListener('message', (ev) => {
+          let d;
+          try { d = JSON.parse(ev.data); } catch (_) { return; }
+          const peer = (d.from || '').toLowerCase();
+          if (!peer) return;
+          const conv = ensureConversation(peer);
+          conv.messages.push({ from: 'them', text: d.text, ts: d.ts || Date.now() });
+          if (peer !== activePeer) conv.unread += 1;
+          renderPeerList();
+          if (peer === activePeer) renderMessages();
+        });
+        es.addEventListener('node-status', (ev) => {
+          try {
+            const d = JSON.parse(ev.data);
+            if (d.ok === false) setStatus('node error: ' + d.error, 'err');
+          } catch (_) {}
+        });
+        es.onerror = () => setStatus('disconnected — retrying…', 'err');
+      }
+
+      fetchTopology();
+      connectStream();
+    </script>
+  </body>
+</html>
