@@ -15,6 +15,8 @@ talk to it directly.
 
 - Shows your AXL public key with a one-click copy
 - Lets you paste a peer's 64-char hex public key to open a chat with them
+- Lets you publish your AXL public key to an ENS text record (`axl.pubkey`)
+- Lets you add contacts by ENS name (`friend.eth`) by resolving that text record
 - Sends messages via `POST /send` and streams inbound messages via a
   background poll of `GET /recv`
 - Fans out new messages to every open browser tab via Server-Sent Events
@@ -41,6 +43,31 @@ node server.js
 Open <http://127.0.0.1:8080> in your browser. Copy your public key from the
 sidebar, share it with the other person, paste their key into "Add peer", and
 start chatting.
+
+## ENS integration
+
+The UI supports optional ENS lookups on Ethereum Mainnet:
+
+- Text record key used: `axl.pubkey`
+- Network selectable in UI: **Ethereum Mainnet** or **Sepolia**
+- Resolver read RPCs (via browser):
+  - Mainnet: `https://cloudflare-eth.com`
+  - Sepolia: `https://ethereum-sepolia-rpc.publicnode.com`
+- Publish flow: wallet transaction through `window.ethereum` (e.g. MetaMask) on the selected network
+
+To publish:
+
+1. Pick ENS network in the ENS card (`Ethereum Mainnet` or `Sepolia`)
+2. Enter your ENS name in the ENS card (e.g. `alice.eth`)
+3. Click **Publish my key**
+4. Confirm the wallet transaction in your wallet on the same selected network
+
+To add by ENS:
+
+1. Pick ENS network in the ENS card
+2. Enter your contact's ENS name (e.g. `bob.eth`)
+3. Click **Resolve + open chat**
+4. The app reads `axl.pubkey` from that network and opens chat with that peer key
 
 ### Environment variables
 

@@ -6,67 +6,79 @@
     <title>AXL Chat</title>
     <style>
       :root {
-        --bg: #0e0f12;
-        --panel: #16181d;
-        --panel-2: #1d2027;
-        --line: #262a33;
-        --text: #e6e8ec;
-        --muted: #8a93a3;
-        --accent: #7cf0bd;
-        --accent-2: #5aa0ff;
-        --danger: #ff7a7a;
-        --me: #1f3a4d;
-        --them: #2a2030;
+        --bg: #0a0e1a;
+        --bg-2: #111831;
+        --panel: #121a2f;
+        --panel-2: #1a2640;
+        --line: #27395f;
+        --text: #ecf1ff;
+        --muted: #9bb1df;
+        --accent: #7ee4ff;
+        --accent-2: #8b8dff;
+        --danger: #ff8d95;
+        --ok: #74f3b4;
+        --me: linear-gradient(135deg, #3462ff, #5f82ff);
+        --them: linear-gradient(135deg, #2a3558, #25314b);
       }
       * { box-sizing: border-box; }
       html, body {
         height: 100%;
         margin: 0;
-        background: var(--bg);
+        background: radial-gradient(circle at top, #1b2750 0%, var(--bg) 45%);
         color: var(--text);
-        font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-          Roboto, "Helvetica Neue", Arial, sans-serif;
+        font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
       }
       body { display: flex; flex-direction: column; }
       header {
-        display: flex; align-items: center; gap: 12px;
-        padding: 12px 16px;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 12px 18px;
         border-bottom: 1px solid var(--line);
-        background: var(--panel);
+        background: rgba(9, 14, 29, 0.75);
+        backdrop-filter: blur(8px);
       }
-      header .brand {
-        font-weight: 600; letter-spacing: 0.4px;
-      }
+      header .brand { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
       header .brand .dot { color: var(--accent); }
+      .header-right { display: flex; align-items: center; gap: 10px; }
+      .username-chip {
+        font-size: 12px;
+        color: var(--text);
+        background: #111a33;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 5px 10px;
+        max-width: 220px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
       .status { font-size: 12px; color: var(--muted); }
-      .status .ok { color: var(--accent); }
+      .status .ok { color: var(--ok); }
       .status .err { color: var(--danger); }
       main {
-        flex: 1; min-height: 0;
-        display: grid;
-        grid-template-columns: 320px 1fr;
-        gap: 0;
+        flex: 1; min-height: 0; padding: 12px;
+        display: grid; grid-template-columns: 340px 1fr; gap: 12px;
       }
       aside {
-        border-right: 1px solid var(--line);
-        background: var(--panel);
-        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(18,26,47,0.95), rgba(13,20,38,0.95));
+        padding: 14px;
         overflow-y: auto;
-        display: flex; flex-direction: column; gap: 16px;
+        display: flex; flex-direction: column; gap: 12px;
       }
       .card {
-        background: var(--panel-2);
+        background: rgba(255,255,255,0.02);
         border: 1px solid var(--line);
-        border-radius: 10px;
+        border-radius: 12px;
         padding: 12px;
       }
       .card h3 {
         margin: 0 0 8px;
         font-size: 11px;
         text-transform: uppercase;
-        letter-spacing: 0.8px;
+        letter-spacing: 0.9px;
         color: var(--muted);
-        font-weight: 600;
+        font-weight: 700;
       }
       .key {
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -75,51 +87,56 @@
         color: var(--accent);
       }
       .row { display: flex; gap: 8px; align-items: center; }
-      button, input, textarea {
-        font: inherit;
-        color: var(--text);
-        background: var(--panel);
+      button, input, textarea, select {
+        font: inherit; color: var(--text);
+        background: #0f162c;
         border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 8px 10px;
+        border-radius: 10px;
+        padding: 10px 11px;
         outline: none;
+        transition: border-color .15s ease, box-shadow .15s ease, transform .05s ease;
+      }
+      input:focus, textarea:focus, select:focus {
+        border-color: #5ca0ff;
+        box-shadow: 0 0 0 3px rgba(92,160,255,.15);
       }
       button {
         cursor: pointer;
-        background: var(--accent);
-        color: #04261c;
+        background: linear-gradient(135deg, var(--accent), #72ffcb);
+        color: #062036;
         border-color: transparent;
-        font-weight: 600;
+        font-weight: 700;
       }
+      button:hover { filter: brightness(1.04); }
+      button:active { transform: translateY(1px); }
       button.ghost {
-        background: transparent;
+        background: #141f3a;
         color: var(--text);
         border: 1px solid var(--line);
-        font-weight: 500;
+        font-weight: 600;
       }
       button:disabled { opacity: 0.5; cursor: not-allowed; }
-      input[type=text], textarea {
-        width: 100%;
-      }
+      input[type=text], textarea { width: 100%; }
       label {
         display: block;
-        font-size: 11px;
-        color: var(--muted);
-        text-transform: uppercase;
-        letter-spacing: 0.8px;
+        font-size: 11px; color: var(--muted);
+        text-transform: uppercase; letter-spacing: 0.8px;
         margin-bottom: 6px;
       }
-      .peers { display: flex; flex-direction: column; gap: 6px; }
+      .peers { display: flex; flex-direction: column; gap: 8px; }
       .peer-item {
         display: flex; gap: 8px; align-items: center;
-        padding: 8px 10px;
-        border-radius: 8px;
+        padding: 10px 11px;
+        border-radius: 10px;
         border: 1px solid transparent;
-        background: var(--panel);
+        background: #111a33;
         cursor: pointer;
       }
-      .peer-item:hover { border-color: var(--line); }
-      .peer-item.active { border-color: var(--accent-2); background: #14202e; }
+      .peer-item:hover { border-color: #3a5485; }
+      .peer-item.active {
+        border-color: #6ea7ff;
+        background: linear-gradient(135deg, rgba(63,106,255,.25), rgba(52,204,255,.18));
+      }
       .peer-item .pk {
         font-family: ui-monospace, monospace;
         font-size: 12px;
@@ -132,76 +149,80 @@
       .peer-item .badge {
         font-size: 10px;
         background: var(--accent);
-        color: #04261c;
-        padding: 1px 6px;
+        color: #042b2a;
+        padding: 2px 7px;
         border-radius: 999px;
+        font-weight: 700;
       }
       section.chat {
         display: flex; flex-direction: column; min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(19,29,54,.94), rgba(11,17,33,.95));
+        overflow: hidden;
       }
       .chat-header {
-        padding: 12px 16px;
+        padding: 14px 16px;
         border-bottom: 1px solid var(--line);
-        background: var(--panel);
+        background: rgba(12,18,35,.8);
         display: flex; flex-direction: column; gap: 4px;
       }
-      .chat-header .to {
-        font-size: 12px; color: var(--muted);
-      }
+      .chat-header .to { font-size: 12px; color: var(--muted); }
       .chat-header .pk {
         font-family: ui-monospace, monospace;
         word-break: break-all;
+        font-size: 13px;
       }
       .messages {
         flex: 1; min-height: 0;
         overflow-y: auto;
         padding: 16px;
-        display: flex; flex-direction: column; gap: 8px;
+        display: flex; flex-direction: column; gap: 10px;
       }
       .msg {
-        max-width: 70%;
-        padding: 8px 12px;
-        border-radius: 12px;
+        max-width: 72%;
+        padding: 10px 13px;
+        border-radius: 14px;
         white-space: pre-wrap;
         word-wrap: break-word;
+        box-shadow: 0 6px 18px rgba(0,0,0,.15);
       }
-      .msg .meta {
-        font-size: 10px;
-        color: var(--muted);
-        margin-top: 4px;
-      }
-      .msg.me { align-self: flex-end; background: var(--me); border-bottom-right-radius: 4px; }
-      .msg.them { align-self: flex-start; background: var(--them); border-bottom-left-radius: 4px; }
+      .msg .meta { font-size: 10px; color: #d6ddf5; opacity: .8; margin-top: 5px; }
+      .msg.me { align-self: flex-end; background: var(--me); border-bottom-right-radius: 5px; }
+      .msg.them { align-self: flex-start; background: var(--them); border-bottom-left-radius: 5px; }
       .msg.system {
         align-self: center;
         background: transparent;
         color: var(--muted);
         font-size: 12px;
         max-width: 100%;
+        box-shadow: none;
       }
       .composer {
         border-top: 1px solid var(--line);
-        background: var(--panel);
-        padding: 12px 16px;
-        display: flex; gap: 8px; align-items: flex-end;
+        background: rgba(12,18,35,.95);
+        padding: 12px;
+        display: flex; gap: 10px; align-items: flex-end;
       }
       .composer textarea {
         flex: 1;
         resize: none;
-        min-height: 40px;
+        min-height: 46px;
         max-height: 160px;
+        border-radius: 14px;
       }
-      .empty {
-        margin: auto;
-        text-align: center;
-        color: var(--muted);
-      }
+      #sendBtn { min-width: 88px; height: 46px; border-radius: 12px; }
+      .empty { margin: auto; text-align: center; color: var(--muted); }
+      code { color: var(--accent); }
     </style>
   </head>
   <body>
     <header>
       <div class="brand"><span class="dot">●</span> AXL Chat</div>
-      <div class="status" id="status">connecting…</div>
+      <div class="header-right">
+        <div class="username-chip" id="myUsername">guest</div>
+        <div class="status" id="status">connecting…</div>
+      </div>
     </header>
     <main>
       <aside>
@@ -226,6 +247,41 @@
           </div>
         </div>
 
+        <div class="card">
+          <h3>ENS</h3>
+          <label for="ensNetworkSelect">ENS network</label>
+          <select id="ensNetworkSelect">
+            <option value="mainnet">Ethereum Mainnet</option>
+            <option value="sepolia" selected>Sepolia</option>
+          </select>
+          <div style="height:8px"></div>
+          <div class="row">
+            <button id="connectWallet">Connect wallet</button>
+          </div>
+          <div style="height:8px"></div>
+          <div class="status" id="walletStatus">Wallet not connected</div>
+          <div style="height:12px"></div>
+          <div id="ensSetup" style="display:none;">
+            <label for="ensNameInput">Your ENS name</label>
+            <input id="ensNameInput" type="text" autocomplete="off" spellcheck="false"
+                   placeholder="yourname.eth" />
+            <div style="height:8px"></div>
+            <div class="row">
+              <button class="ghost" id="publishEns">Set ENS text record</button>
+            </div>
+            <div style="height:12px"></div>
+          </div>
+          <label for="ensPeerInput">Add contact by ENS name</label>
+          <input id="ensPeerInput" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="friend.eth" />
+          <div style="height:8px"></div>
+          <div class="row">
+            <button id="addEnsPeer">Resolve + open chat</button>
+          </div>
+          <div style="height:8px"></div>
+          <div class="status" id="ensStatus">Default network: Sepolia. ENS text key: <code>axl.pubkey</code></div>
+        </div>
+
         <div class="card" style="flex:1; display:flex; flex-direction:column;">
           <h3>Conversations</h3>
           <div class="peers" id="peerList"></div>
@@ -241,17 +297,26 @@
           <div class="empty">No conversation selected.</div>
         </div>
         <form class="composer" id="composer" onsubmit="return false">
-          <textarea id="msgInput" placeholder="Type a message… (Enter to send, Shift+Enter for newline)" disabled></textarea>
+          <textarea id="msgInput" placeholder="Write a message… (Enter to send, Shift+Enter for newline)" disabled></textarea>
           <button id="sendBtn" disabled>Send</button>
         </form>
       </section>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
     <script>
       const $ = (id) => document.getElementById(id);
       const statusEl = $('status');
+      const myUsernameEl = $('myUsername');
       const myKeyEl = $('myKey');
       const peerInput = $('peerInput');
+      const ensNetworkSelect = $('ensNetworkSelect');
+      const connectWalletBtn = $('connectWallet');
+      const walletStatusEl = $('walletStatus');
+      const ensSetupEl = $('ensSetup');
+      const ensNameInput = $('ensNameInput');
+      const ensPeerInput = $('ensPeerInput');
+      const ensStatusEl = $('ensStatus');
       const peerListEl = $('peerList');
       const activePeerEl = $('activePeer');
       const messagesEl = $('messages');
@@ -259,11 +324,24 @@
       const sendBtn = $('sendBtn');
 
       const HEX64 = /^[0-9a-fA-F]{64}$/;
+      const ENS_NAME = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
+      const ENS_TEXT_KEY = 'axl.pubkey';
+      const ENS_REGISTRY = '0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e';
+      const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
+      const ENS_NETWORKS = {
+        mainnet: { chainId: 1n, rpcUrl: 'https://cloudflare-eth.com', label: 'Ethereum Mainnet' },
+        sepolia: { chainId: 11155111n, rpcUrl: 'https://ethereum-sepolia-rpc.publicnode.com', label: 'Sepolia' },
+      };
 
       // peerId -> { messages: [{from:'me'|'them', text, ts}], unread: number }
       const conversations = new Map();
+      const peerLabels = new Map(); // peerId -> ENS name
       let myKey = '';
       let activePeer = null;
+      let walletProvider = null;
+      let walletSigner = null;
+      let walletAddress = '';
+      let myEnsName = '';
 
       function setStatus(text, kind) {
         statusEl.innerHTML = '';
@@ -274,6 +352,85 @@
       }
 
       function shortKey(k) { return k ? k.slice(0, 10) + '…' + k.slice(-6) : ''; }
+      function normalizeEns(name) { return (name || '').trim().toLowerCase(); }
+      function isEnsName(name) { return ENS_NAME.test(normalizeEns(name)); }
+      function selectedEnsNetwork() {
+        const key = ensNetworkSelect.value;
+        return ENS_NETWORKS[key] || ENS_NETWORKS.mainnet;
+      }
+      function setEnsStatus(text, kind) {
+        ensStatusEl.innerHTML = '';
+        const span = document.createElement('span');
+        span.className = kind || '';
+        span.textContent = text;
+        ensStatusEl.appendChild(span);
+      }
+      function setWalletStatus(text, kind) {
+        walletStatusEl.innerHTML = '';
+        const span = document.createElement('span');
+        span.className = kind || '';
+        span.textContent = text;
+        walletStatusEl.appendChild(span);
+      }
+      function refreshUsernameChip() {
+        if (myEnsName) {
+          myUsernameEl.textContent = myEnsName;
+          return;
+        }
+        if (walletAddress) {
+          myUsernameEl.textContent = shortKey(walletAddress);
+          return;
+        }
+        if (myKey && HEX64.test(myKey)) {
+          myUsernameEl.textContent = shortKey(myKey);
+          return;
+        }
+        myUsernameEl.textContent = 'guest';
+      }
+      function showEnsSetup(show) {
+        ensSetupEl.style.display = show ? 'block' : 'none';
+      }
+      function walletEnsStorageKey(address) {
+        const netKey = ensNetworkSelect.value || 'mainnet';
+        return `axl.walletEns.${netKey}.${(address || '').toLowerCase()}`;
+      }
+      function storeEnsForWallet(address, ensName) {
+        if (!address || !isEnsName(ensName)) return;
+        try {
+          localStorage.setItem(walletEnsStorageKey(address), normalizeEns(ensName));
+        } catch (_) {
+          /* ignore storage failures */
+        }
+      }
+      function loadStoredEnsForWallet(address) {
+        if (!address) return '';
+        try {
+          return normalizeEns(localStorage.getItem(walletEnsStorageKey(address)) || '');
+        } catch (_) {
+          return '';
+        }
+      }
+      function autoResizeComposer() {
+        msgInput.style.height = 'auto';
+        msgInput.style.height = Math.min(msgInput.scrollHeight, 160) + 'px';
+      }
+      function setPeerLabel(peerId, ensName) {
+        const normalized = normalizeEns(ensName);
+        if (normalized) peerLabels.set(peerId, normalized);
+      }
+      function peerDisplay(peerId) {
+        const label = peerLabels.get(peerId);
+        return label ? `${label} (${shortKey(peerId)})` : peerId;
+      }
+
+      ensNetworkSelect.addEventListener('change', () => {
+        const net = selectedEnsNetwork();
+        setEnsStatus(`Using ${net.label}. ENS text key: ${ENS_TEXT_KEY}`);
+        if (walletAddress) {
+          setWalletStatus(`Wallet connected: ${shortKey(walletAddress)}. Re-checking on ${net.label}…`);
+          connectWalletAndSyncIdentity();
+        }
+      });
 
       async function fetchTopology() {
         try {
@@ -282,9 +439,11 @@
           const j = await r.json();
           myKey = j.our_public_key || '';
           myKeyEl.textContent = myKey || '(unavailable)';
+          refreshUsernameChip();
           setStatus('node online', 'ok');
         } catch (e) {
           myKeyEl.textContent = '(node unreachable)';
+          refreshUsernameChip();
           setStatus('node unreachable: ' + e.message, 'err');
         }
       }
@@ -304,8 +463,9 @@
           el.className = 'peer-item' + (peerId === activePeer ? ' active' : '');
           const pk = document.createElement('div');
           pk.className = 'pk';
-          pk.title = peerId;
-          pk.textContent = shortKey(peerId);
+          const label = peerLabels.get(peerId);
+          pk.title = label ? `${label}\n${peerId}` : peerId;
+          pk.textContent = label || shortKey(peerId);
           el.appendChild(pk);
           if (conv.unread > 0) {
             const b = document.createElement('span');
@@ -322,7 +482,7 @@
         activePeer = peerId;
         const conv = ensureConversation(peerId);
         conv.unread = 0;
-        activePeerEl.textContent = peerId;
+        activePeerEl.textContent = peerDisplay(peerId);
         msgInput.disabled = false;
         sendBtn.disabled = false;
         msgInput.focus();
@@ -369,6 +529,7 @@
         const text = msgInput.value;
         if (!text.trim()) return;
         msgInput.value = '';
+        autoResizeComposer();
         const conv = ensureConversation(activePeer);
         conv.messages.push({ from: 'me', text, ts: Date.now() });
         renderMessages();
@@ -400,6 +561,7 @@
           sendMessage();
         }
       });
+      msgInput.addEventListener('input', autoResizeComposer);
       sendBtn.addEventListener('click', sendMessage);
 
       $('addPeer').addEventListener('click', () => {
@@ -415,6 +577,168 @@
         ensureConversation(v);
         peerInput.value = '';
         selectPeer(v);
+      });
+      peerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') $('addPeer').click();
+      });
+
+      async function resolveEnsToPeerId(ensName) {
+        const name = normalizeEns(ensName);
+        if (!isEnsName(name)) throw new Error('invalid ENS name');
+        const net = selectedEnsNetwork();
+        const ensRpc = new ethers.JsonRpcProvider(net.rpcUrl);
+        const resolver = await ensRpc.getResolver(name);
+        if (!resolver) throw new Error('ENS resolver not found');
+        let peerId = await resolver.getText(ENS_TEXT_KEY);
+        if (!peerId) peerId = await resolver.getText('axl_public_key');
+        peerId = (peerId || '').trim().toLowerCase();
+        if (!HEX64.test(peerId)) {
+          throw new Error(`ENS text "${ENS_TEXT_KEY}" missing or not a 64-char hex key`);
+        }
+        return peerId;
+      }
+
+      async function connectWalletAndSyncIdentity() {
+        if (!window.ethereum) {
+          setWalletStatus('No wallet found. Open this page in a browser with MetaMask.', 'err');
+          return;
+        }
+        try {
+          connectWalletBtn.disabled = true;
+          setWalletStatus('Connecting wallet…');
+          walletProvider = new ethers.BrowserProvider(window.ethereum);
+          await walletProvider.send('eth_requestAccounts', []);
+          walletSigner = await walletProvider.getSigner();
+          walletAddress = await walletSigner.getAddress();
+
+          const selected = selectedEnsNetwork();
+          const walletNetwork = await walletProvider.getNetwork();
+          if (walletNetwork.chainId !== selected.chainId) {
+            setWalletStatus(`Wallet connected: ${shortKey(walletAddress)}. Switch wallet to ${selected.label}.`, 'err');
+            showEnsSetup(false);
+            refreshUsernameChip();
+            return;
+          }
+
+          setWalletStatus(`Wallet connected: ${shortKey(walletAddress)} on ${selected.label}`, 'ok');
+          const primaryEns = await walletProvider.lookupAddress(walletAddress);
+          const storedEns = loadStoredEnsForWallet(walletAddress);
+          const typedEns = normalizeEns(ensNameInput.value);
+          myEnsName = primaryEns ? normalizeEns(primaryEns) : '';
+          if (!myEnsName && isEnsName(storedEns)) myEnsName = storedEns;
+          if (!myEnsName && isEnsName(typedEns)) myEnsName = typedEns;
+          if (!myEnsName) {
+            setEnsStatus('No primary ENS name found for this wallet. Enter one below to configure.', 'err');
+            showEnsSetup(true);
+            refreshUsernameChip();
+            return;
+          }
+
+          ensNameInput.value = myEnsName;
+          storeEnsForWallet(walletAddress, myEnsName);
+          try {
+            const resolvedPeerId = await resolveEnsToPeerId(myEnsName);
+            if (myKey && resolvedPeerId === myKey) {
+              setEnsStatus(`Welcome ${myEnsName}! Your ENS text record is already configured.`, 'ok');
+              showEnsSetup(false);
+            } else {
+              setEnsStatus(`Found ${myEnsName}, but ${ENS_TEXT_KEY} is missing/mismatched. Set it below.`, 'err');
+              showEnsSetup(true);
+            }
+          } catch (_) {
+            setEnsStatus(`Found ${myEnsName}, but ${ENS_TEXT_KEY} is not set yet.`, 'err');
+            showEnsSetup(true);
+          }
+          refreshUsernameChip();
+        } catch (e) {
+          setWalletStatus(`Wallet connect failed: ${e.message}`, 'err');
+        } finally {
+          connectWalletBtn.disabled = false;
+        }
+      }
+
+      $('addEnsPeer').addEventListener('click', async () => {
+        const name = normalizeEns(ensPeerInput.value);
+        if (!isEnsName(name)) {
+          alert('Enter a valid ENS name, e.g. friend.eth');
+          return;
+        }
+        const net = selectedEnsNetwork();
+        setEnsStatus(`Resolving ${name} on ${net.label}…`);
+        try {
+          const peerId = await resolveEnsToPeerId(name);
+          if (peerId === myKey) {
+            setEnsStatus('That ENS points to your own public key.', 'err');
+            return;
+          }
+          setPeerLabel(peerId, name);
+          ensureConversation(peerId);
+          ensPeerInput.value = '';
+          selectPeer(peerId);
+          setEnsStatus(`Resolved ${name} on ${net.label} -> ${shortKey(peerId)}`, 'ok');
+        } catch (e) {
+          setEnsStatus(`Failed to resolve: ${e.message}`, 'err');
+        }
+      });
+      ensPeerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') $('addEnsPeer').click();
+      });
+
+      $('publishEns').addEventListener('click', async () => {
+        const name = normalizeEns(ensNameInput.value);
+        if (!myKey || !HEX64.test(myKey)) {
+          setEnsStatus('Your node public key is unavailable. Refresh topology first.', 'err');
+          return;
+        }
+        if (!isEnsName(name)) {
+          setEnsStatus('Enter a valid ENS name, e.g. yourname.eth', 'err');
+          return;
+        }
+        if (!walletProvider || !walletSigner) {
+          setEnsStatus('Connect wallet first.', 'err');
+          return;
+        }
+        try {
+          const net = selectedEnsNetwork();
+
+          const network = await walletProvider.getNetwork();
+          if (network.chainId !== net.chainId) {
+            setEnsStatus(`Switch your wallet network to ${net.label} first.`, 'err');
+            return;
+          }
+
+          const registry = new ethers.Contract(
+            ENS_REGISTRY,
+            ['function resolver(bytes32 node) view returns (address)'],
+            walletSigner
+          );
+          const node = ethers.namehash(name);
+          const resolverAddress = await registry.resolver(node);
+          if (!resolverAddress || resolverAddress.toLowerCase() === ZERO_ADDRESS) {
+            throw new Error('ENS resolver is not configured for this name');
+          }
+
+          const resolver = new ethers.Contract(
+            resolverAddress,
+            ['function setText(bytes32 node, string key, string value)'],
+            walletSigner
+          );
+          setEnsStatus(`Sending transaction to set ${ENS_TEXT_KEY}…`);
+          const tx = await resolver.setText(node, ENS_TEXT_KEY, myKey);
+          setEnsStatus(`Waiting for confirmation: ${tx.hash.slice(0, 10)}…`);
+          await tx.wait();
+          setEnsStatus(`Published ${ENS_TEXT_KEY} on ${name} (${net.label})`, 'ok');
+          myEnsName = name;
+          storeEnsForWallet(walletAddress, myEnsName);
+          refreshUsernameChip();
+          showEnsSetup(false);
+        } catch (e) {
+          setEnsStatus(`Publish failed: ${e.message}`, 'err');
+        }
+      });
+      connectWalletBtn.addEventListener('click', connectWalletAndSyncIdentity);
+      ensNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') $('publishEns').click();
       });
 
       $('copyKey').addEventListener('click', async () => {
@@ -453,6 +777,11 @@
         es.onerror = () => setStatus('disconnected — retrying…', 'err');
       }
 
+      setEnsStatus(`Using ${selectedEnsNetwork().label}. ENS text key: ${ENS_TEXT_KEY}`);
+      setWalletStatus('Wallet not connected');
+      showEnsSetup(false);
+      refreshUsernameChip();
+      autoResizeComposer();
       fetchTopology();
       connectStream();
     </script>
